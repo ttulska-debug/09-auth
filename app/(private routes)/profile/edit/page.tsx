@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import Image from "next/image";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
-import { updateMe } from "@/lib/api/clientApi";
+import AvatarPicker from "@/components/AvatarPicker/AvatarPicker";
+import { updateMe, uploadImage } from "@/lib/api/clientApi";
 import useAuthStore from "@/lib/store/authStore";
 
 import css from "@/components/EditProfilePage/EditProfilePage.module.css";
@@ -15,9 +15,17 @@ export default function EditProfilePage() {
   const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
 
-  const [username, setUsername] = useState(user?.username ?? "");
+  const [username, setUsername] = useState("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+
+  // Оновлюємо username після завантаження користувача зі store
+  useEffect(() => {
+    if (user) {
+      setUsername(user.username ?? "");
+    }
+  }, [user?.username]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,11 +41,22 @@ export default function EditProfilePage() {
       setIsLoading(true);
       setError("");
 
+      // Якщо користувач вибрав нове фото — завантажуємо його
+      let avatar = user?.avatar ?? "";
+
+      if (imageFile) {
+        avatar = await uploadImage(imageFile);
+      }
+
+      // Оновлюємо профіль
       const updatedUser = await updateMe({
         username: trimmedUsername,
+        ...(imageFile ? { avatar } : {}),
       });
 
+      // Оновлюємо Zustand
       setUser(updatedUser);
+
       router.push("/profile");
       router.refresh();
     } catch {
@@ -66,15 +85,12 @@ export default function EditProfilePage() {
       <div className={css.profileCard}>
         <h1 className={css.formTitle}>Edit Profile</h1>
 
-        <img
-          src={user.avatar}
-          alt="User Avatar"
-          width={120}
-          height={120}
-          className={css.avatar}
-        />
-
         <form className={css.profileInfo} onSubmit={handleSubmit}>
+          <AvatarPicker
+            profilePhotoUrl={user.avatar}
+            onChangePhoto={setImageFile}
+          />
+
           <div className={css.usernameWrapper}>
             <label htmlFor="username">Username:</label>
 
