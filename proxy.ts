@@ -15,8 +15,7 @@ export async function proxy(request: NextRequest) {
   let isAuthenticated = Boolean(accessToken);
   let renewedCookies: string[] = [];
 
-  // Поновлюємо сесію, якщо accessToken відсутній,
-  // але refreshToken присутній
+  
   if (!accessToken && refreshToken) {
     try {
       const session = await checkSession(
@@ -48,12 +47,12 @@ export async function proxy(request: NextRequest) {
   if (isPrivateRoute && !isAuthenticated) {
     response = NextResponse.redirect(new URL("/sign-in", request.url));
   } else if (isPublicRoute && isAuthenticated) {
-    response = NextResponse.redirect(new URL("/profile", request.url));
+    response = NextResponse.redirect(new URL("/", request.url));
   } else {
     response = NextResponse.next();
   }
 
-  // Зберігаємо оновлені cookies у відповіді
+  
   for (const cookieString of renewedCookies) {
     const parsed = parseSetCookie(cookieString);
 

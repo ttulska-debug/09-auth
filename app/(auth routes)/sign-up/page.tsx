@@ -36,7 +36,7 @@ export default function SignUpPage() {
 
       setUser(user);
 
-      router.push("/profile");
+      router.push("/");
       router.refresh();
     } catch {
       setError("Registration failed. Please check your data and try again.");
