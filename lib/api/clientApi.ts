@@ -112,9 +112,8 @@ export async function logout(): Promise<void> {
 
 export async function checkSession(): Promise<boolean> {
   try {
-    const response = await api.get<User | null>("/auth/session");
-
-    return Boolean(response.data);
+    const response = await api.get<{ success: boolean }>("/auth/session");
+    return response.data.success;
   } catch {
     return false;
   }
