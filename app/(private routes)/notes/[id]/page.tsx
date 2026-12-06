@@ -1,8 +1,9 @@
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import type { Metadata } from "next";
+import { connection } from "next/server";
+
 import { getQueryClient } from "@/lib/queryClient";
 import { fetchNoteById } from "@/lib/api/serverApi";
-
 import NoteDetailsClient from "@/components/NoteDetails/NoteDetails";
 
 type Props = {
@@ -10,6 +11,8 @@ type Props = {
 };
 
 export default async function NoteDetailsPage({ params }: Props) {
+  await connection();
+
   const { id } = await params;
   const queryClient = getQueryClient();
 
@@ -28,6 +31,8 @@ export default async function NoteDetailsPage({ params }: Props) {
 export async function generateMetadata({
   params,
 }: Props): Promise<Metadata> {
+  await connection();
+
   const { id } = await params;
   const note = await fetchNoteById(id);
 
