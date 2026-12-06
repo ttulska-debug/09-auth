@@ -42,7 +42,7 @@ async function ProfileContent() {
         </div>
 
         <div className={css.avatarWrapper}>
-          <img
+          <Image
             src={user.avatar}
             alt="User Avatar"
             width={120}

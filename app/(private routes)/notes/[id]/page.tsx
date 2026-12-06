@@ -1,7 +1,7 @@
+
 import { Suspense } from "react";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import type { Metadata } from "next";
-import { connection } from "next/server";
 
 import { getQueryClient } from "@/lib/queryClient";
 import { fetchNoteById } from "@/lib/api/serverApi";
@@ -17,8 +17,6 @@ export const metadata: Metadata = {
 };
 
 async function NoteDetailsContent({ params }: Props) {
-  await connection();
-
   const { id } = await params;
   const queryClient = getQueryClient();
 
