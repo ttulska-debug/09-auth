@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type SyntheticEvent } from "react";
 import { useRouter } from "next/navigation";
 
 import AvatarPicker from "@/components/AvatarPicker/AvatarPicker";
@@ -15,22 +15,17 @@ export default function EditProfilePage() {
   const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
 
-  const [username, setUsername] = useState("");
+  const [username, setUsername] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Оновлюємо username після завантаження користувача зі store
-  useEffect(() => {
-    if (user) {
-      setUsername(user.username ?? "");
-    }
-  }, [user?.username]);
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(
+    event: SyntheticEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
 
-    const trimmedUsername = username.trim();
+    const trimmedUsername = (username ?? user?.username ?? "").trim();
 
     if (!trimmedUsername) {
       setError("Username cannot be empty.");
@@ -41,20 +36,17 @@ export default function EditProfilePage() {
       setIsLoading(true);
       setError("");
 
-      // Якщо користувач вибрав нове фото — завантажуємо його
       let avatar = user?.avatar ?? "";
 
       if (imageFile) {
         avatar = await uploadImage(imageFile);
       }
 
-      // Оновлюємо профіль
       const updatedUser = await updateMe({
         username: trimmedUsername,
         ...(imageFile ? { avatar } : {}),
       });
 
-      // Оновлюємо Zustand
       setUser(updatedUser);
 
       router.push("/profile");
@@ -97,7 +89,7 @@ export default function EditProfilePage() {
             <input
               id="username"
               type="text"
-              value={username}
+              value={username ?? user.username ?? ""}
               onChange={(event) => setUsername(event.target.value)}
               className={css.input}
               required

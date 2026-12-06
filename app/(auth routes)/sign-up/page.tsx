@@ -1,12 +1,17 @@
+
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type ComponentProps } from "react";
 import { useRouter } from "next/navigation";
 
 import { register } from "@/lib/api/clientApi";
 import useAuthStore from "@/lib/store/authStore";
 
 import css from "../../../components/SignUpPage/SignUpPage.module.css";
+
+type FormSubmitHandler = NonNullable<
+  ComponentProps<"form">["onSubmit"]
+>;
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -17,7 +22,7 @@ export default function SignUpPage() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const handleSubmit: FormSubmitHandler = async (event) => {
     event.preventDefault();
 
     setError("");
@@ -38,7 +43,7 @@ export default function SignUpPage() {
     } finally {
       setIsLoading(false);
     }
-  }
+  };
 
   return (
     <main className={css.mainContent}>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useParams } from "next/navigation";
-
 import { useQuery } from "@tanstack/react-query";
 
 import { fetchNoteById } from "@/lib/api/clientApi";
@@ -30,6 +29,12 @@ export default function NoteDetailsClient() {
     return <p>Something went wrong.</p>;
   }
 
+  const formattedDate = new Intl.DateTimeFormat("uk-UA", {
+    dateStyle: "short",
+    timeStyle: "medium",
+    timeZone: "UTC",
+  }).format(new Date(note.createdAt));
+
   return (
     <main className={css.main}>
       <div className={css.container}>
@@ -38,17 +43,11 @@ export default function NoteDetailsClient() {
             <h2>{note.title}</h2>
           </div>
 
-          <p className={css.tag}>
-            {note.tag}
-          </p>
+          <p className={css.tag}>{note.tag}</p>
 
-          <p className={css.content}>
-            {note.content}
-          </p>
+          <p className={css.content}>{note.content}</p>
 
-          <p className={css.date}>
-            {new Date(note.createdAt).toLocaleString()}
-          </p>
+          <p className={css.date}>{formattedDate}</p>
         </div>
       </div>
     </main>

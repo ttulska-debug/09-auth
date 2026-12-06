@@ -1,4 +1,3 @@
-
 import { cookies } from "next/headers";
 import type { AxiosResponse } from "axios";
 
@@ -68,13 +67,13 @@ export async function checkSession(): Promise<boolean> {
   try {
     const cookieStore = await cookies();
 
-    const response = await api.get<User | null>("/auth/session", {
+    const response = await api.get<{ success: boolean }>("/auth/session", {
       headers: {
         Cookie: cookieStore.toString(),
       },
     });
 
-    return Boolean(response.data);
+    return response.data.success;
   } catch {
     return false;
   }

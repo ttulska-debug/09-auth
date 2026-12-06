@@ -7,7 +7,6 @@ import Footer from "@/components/Footer/Footer";
 import TanStackProvider from "@/components/TanStackProvider/TanStackProvider";
 import AuthProvider from "@/components/AuthProvider/AuthProvider";
 
-
 import "./globals.css";
 
 const roboto = Roboto({
@@ -37,9 +36,13 @@ export const metadata: Metadata = {
 
 interface RootLayoutProps {
   children: ReactNode;
+  modal: ReactNode;
 }
 
-export default function RootLayout({ children }: RootLayoutProps) {
+export default function RootLayout({
+  children,
+  modal,
+}: RootLayoutProps) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={roboto.variable}>
@@ -47,6 +50,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
           <AuthProvider>
             <Header />
             {children}
+            {modal}
             <Footer />
           </AuthProvider>
         </TanStackProvider>
@@ -54,3 +58,6 @@ export default function RootLayout({ children }: RootLayoutProps) {
     </html>
   );
 }
+
+
+

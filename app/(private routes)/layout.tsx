@@ -1,16 +1,20 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
-
-import { checkSession } from "@/lib/api/serverApi";
 
 type Props = {
   children: ReactNode;
 };
 
 export default async function PrivateLayout({ children }: Props) {
-  const isAuthenticated = await checkSession();
+  await connection();
 
-  if (!isAuthenticated) {
+  const cookieStore = await cookies();
+  const accessToken = cookieStore.get("accessToken");
+  const refreshToken = cookieStore.get("refreshToken");
+
+  if (!accessToken && !refreshToken) {
     redirect("/sign-in");
   }
 
