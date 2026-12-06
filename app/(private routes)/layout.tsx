@@ -1,25 +1,18 @@
-'use client';
+import { redirect } from "next/navigation";
+import type { ReactNode } from "react";
 
-import { useEffect, useState, startTransition } from 'react';
-import { useRouter } from 'next/navigation';
+import { checkSession } from "@/lib/api/serverApi";
 
 type Props = {
-  children: React.ReactNode;
+  children: ReactNode;
 };
 
-export default function PublicLayout({ children }: Props) {
-  const [loading, setLoading] = useState(true);
-  const router = useRouter();
+export default async function PrivateLayout({ children }: Props) {
+  const isAuthenticated = await checkSession();
 
-  useEffect(() => {
-    // 1. Примусово оновлюємо серверні дані
-    router.refresh();
+  if (!isAuthenticated) {
+    redirect("/sign-in");
+  }
 
-    // 2. Безпечно оновлюємо стан loading
-    startTransition(() => {
-      setLoading(false);
-    });
-  }, [router]);
-
-  return <>{loading ? <div>Loading...</div> : children}</>;
+  return <>{children}</>;
 }
