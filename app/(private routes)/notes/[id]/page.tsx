@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import type { Metadata } from "next";
 import { connection } from "next/server";
@@ -10,7 +11,12 @@ type Props = {
   params: Promise<{ id: string }>;
 };
 
-export default async function NoteDetailsPage({ params }: Props) {
+export const metadata: Metadata = {
+  title: "Note | NoteHub",
+  description: "View your note in NoteHub.",
+};
+
+async function NoteDetailsContent({ params }: Props) {
   await connection();
 
   const { id } = await params;
@@ -28,32 +34,10 @@ export default async function NoteDetailsPage({ params }: Props) {
   );
 }
 
-export async function generateMetadata({
-  params,
-}: Props): Promise<Metadata> {
-  await connection();
-
-  const { id } = await params;
-  const note = await fetchNoteById(id);
-
-  const title = `${note.title} | NoteHub`;
-  const description = note.content.slice(0, 160);
-
-  return {
-    title,
-    description,
-    openGraph: {
-      title,
-      description,
-      url: `https://notehub.com/notes/${id}`,
-      images: [
-        {
-          url: "https://ac.goit.global/fullstack/react/notehub-og-meta.jpg",
-          width: 1200,
-          height: 630,
-          alt: `NoteHub - ${note.title}`,
-        },
-      ],
-    },
-  };
+export default function NoteDetailsPage({ params }: Props) {
+  return (
+    <Suspense fallback={<p>Loading note...</p>}>
+      <NoteDetailsContent params={params} />
+    </Suspense>
+  );
 }
