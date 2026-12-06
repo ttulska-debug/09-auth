@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { createNote, type CreateNotePayload } from "@/lib/api";
+import { createNote, type CreateNotePayload } from "@/lib/api/clientApi";
 import type { NoteTag } from "@/types/note";
 import { useNoteStore } from "@/lib/store/noteStore";
 

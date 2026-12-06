@@ -1,8 +1,9 @@
+import { Suspense } from "react";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import type { Metadata } from "next";
 
 import { getQueryClient } from "@/lib/queryClient";
-import { fetchNotes } from "@/lib/api";
+import { fetchNotes } from "@/lib/api/serverApi";
 import type { NoteTag } from "@/types/note";
 
 import NotesClient from "./Notes.client";
@@ -19,17 +20,19 @@ const tags: NoteTag[] = [
   "Shopping",
 ];
 
-export default async function NotesPage({ params }: Props) {
+function getTag(selectedTag: string): NoteTag | undefined {
+  if (selectedTag === "all") {
+    return undefined;
+  }
+
+  return tags.includes(selectedTag as NoteTag)
+    ? (selectedTag as NoteTag)
+    : undefined;
+}
+
+async function NotesContent({ params }: Props) {
   const { slug } = await params;
-
-  const selectedTag = slug[0];
-
-  const tag: NoteTag | undefined =
-    selectedTag === "all"
-      ? undefined
-      : tags.includes(selectedTag as NoteTag)
-        ? (selectedTag as NoteTag)
-        : undefined;
+  const tag = getTag(slug[0]);
 
   const queryClient = getQueryClient();
 
@@ -48,6 +51,14 @@ export default async function NotesPage({ params }: Props) {
     <HydrationBoundary state={dehydrate(queryClient)}>
       <NotesClient tag={tag} />
     </HydrationBoundary>
+  );
+}
+
+export default function NotesPage({ params }: Props) {
+  return (
+    <Suspense fallback={<p>Loading notes...</p>}>
+      <NotesContent params={params} />
+    </Suspense>
   );
 }
 

@@ -10,7 +10,7 @@ import {
 
 import { useDebouncedCallback } from "use-debounce";
 
-import { fetchNotes } from "@/lib/api";
+import { fetchNotes } from "@/lib/api/clientApi";
 import type { NoteTag } from "@/types/note";
 
 import NoteList from "@/components/NoteList/NoteList";
@@ -68,10 +68,7 @@ export default function NotesClient({ tag }: NotesClientProps) {
           />
         )}
 
-        <Link
-          href="/notes/action/create"
-          className={css.button}
-        >
+        <Link href="/notes/action/create" className={css.button}>
           Create note +
         </Link>
       </header>
@@ -105,3 +102,4 @@ export default function NotesClient({ tag }: NotesClientProps) {
     </main>
   );
 }
+
